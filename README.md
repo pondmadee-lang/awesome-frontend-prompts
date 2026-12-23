@@ -9,6 +9,10 @@ A curated collection of high-quality frontend prompts for AI coding agents. Buil
 
 [![ภาพปกวิดีโอรีวิว Frontend Prompts](screenshots/youtube-review.png)](https://youtu.be/WQi6FnUcoGE)
 
+## Midmiles
+
+[`midmiles/index.html`](midmiles/index.html) is a motorbike shop web app in a single file. Open it in a browser; there is no build step. Shop details and stock are at the top of its script.
+
 ## Project Gallery
 
 เดโมทั้ง 10 โปรเจกต์ใช้ `React` และ `GSAP` ร่วมกับ `Vite` สำหรับรันและบิลด์เว็บ

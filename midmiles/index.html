@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midmiles motorbike shop</title>
+<meta name="description" content="New and pre-owned motorbikes, chosen by the distance behind them. Compare, estimate payments and book a test ride.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 30V13a10 10 0 0 1 20 0v17z' fill='%23F7B801'/%3E%3Cpath d='M10 24V14l6 6 6-6v10' fill='none' stroke='%230F3440' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#BCDCEA; --haze:#E4F0F4; --ink:#0F3440; --soft:#4A6670; --road:#434B52; --line:#F7B801; --paper:#fff; --alert:#B3261E;
+  --bike:clamp(84px,13vw,184px); --gutter:clamp(18px,4.5vw,68px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.5 Overpass,"Noto Sans Thai",system-ui,sans-serif}
+h1,h2,h3,p,dl,dd,ul,fieldset{margin:0;padding:0}
+h1,h2,h3{line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(1.8rem,3.4vw,2.7rem)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.wrap{padding-inline:var(--gutter)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.6rem 1.3rem .5rem;border:2px solid var(--ink);border-radius:8px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
+.btn:hover{background:#1B4D5D}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.alt:hover{background:var(--haze)}
+.link{border:0;background:none;padding:.6rem 0;font-weight:700;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:2px}
+
+/* Hero: sky, then the road */
+.hero{background:var(--sky)}
+.top{display:flex;align-items:center;gap:clamp(.9rem,2.5vw,2rem);padding-block:1rem}
+.brand{margin-right:auto;font-weight:900;font-size:1.55rem;letter-spacing:-.045em;text-decoration:none}
+.top nav{display:flex;align-items:center;gap:clamp(.9rem,2.5vw,2rem)}
+.top nav a{font-weight:600;text-decoration:none;padding:.6rem 0}
+.top nav a:hover{text-decoration:underline;text-underline-offset:.3em}
+.top .btn{min-height:44px;padding-inline:1rem}
+.pitch{padding-block:clamp(1.8rem,5vw,4.2rem) clamp(1rem,2vw,1.5rem)}
+.pitch h1{font-size:clamp(2.7rem,7.2vw,6.4rem);font-weight:900;letter-spacing:-.045em;line-height:.95;max-width:12em}
+.pitch p{margin-top:1.1rem;max-width:34em;font-size:1.15rem}
+
+.scene{position:relative;overflow:hidden;--lanes:2;--laneh:calc(var(--bike)*.5);padding-inline:12px}
+.lanes{position:relative;height:calc(var(--bike)*.62 + var(--laneh)*(var(--lanes) - 1) + 30px)}
+.scene::before{content:"";position:absolute;inset:calc(var(--bike)*.5) 0 0;background:var(--road)}
+.dash{position:absolute;left:-12px;right:-12px;height:4px;background:repeating-linear-gradient(90deg,#ffffffb0 0 44px,transparent 44px 88px)}
+.rider{position:absolute;width:var(--bike);padding:0;border:0;background:none;transition:opacity .25s,filter .25s}
+.rider svg{display:block;width:100%;height:auto;overflow:visible}
+.rider.off{opacity:.2;filter:grayscale(1)}
+.rider:hover,.rider:focus-visible{z-index:30}
+.rider:focus-visible{outline-color:var(--line)}
+.rider .tip{position:absolute;bottom:92%;left:50%;translate:-50% 0;padding:.5rem .8rem .35rem;border-radius:6px;background:var(--ink);color:#fff;font-size:.95rem;line-height:1.3;white-space:nowrap;visibility:hidden;pointer-events:none}
+.rider.edge-l .tip{left:0;translate:0}.rider.edge-r .tip{left:auto;right:0;translate:0}
+.rider .tip b{display:block}
+.rider:hover .tip,.rider:focus-visible .tip{visibility:visible}
+@media (prefers-reduced-motion:no-preference){
+  .rider .ride{animation:ride 1.7s cubic-bezier(.12,.75,.2,1) backwards;animation-delay:var(--d)}
+  .rider .wheel{animation:spin 1.7s cubic-bezier(.12,.75,.2,1) backwards;animation-delay:var(--d)}
+  @keyframes ride{from{transform:translateX(-110vw)}}
+  @keyframes spin{from{transform:rotate(-1800deg)}}
+}
+.ride{display:block}
+.wheel{transform-box:fill-box;transform-origin:center}
+
+/* Range control: the kilometre stones line up with the bikes above */
+.range{position:relative;height:92px;margin-inline:calc(var(--bike)/2 - 35px)}
+.range .track,.range .fill{position:absolute;top:43px;height:6px;border-radius:3px}
+.range .track{left:35px;right:35px;background:#6C767E}
+.range .fill{background:var(--line)}
+.range input{position:absolute;inset:0;width:100%;height:92px;margin:0;appearance:none;-webkit-appearance:none;background:none;pointer-events:none;opacity:0}
+.range input::-webkit-slider-thumb{-webkit-appearance:none;width:70px;height:70px;pointer-events:auto;cursor:grab}
+.range input::-moz-range-thumb{width:70px;height:70px;border:0;pointer-events:auto;cursor:grab}
+.stone{position:absolute;top:12px;width:70px;height:66px;margin-left:-35px;padding-top:21px;border-radius:35px 35px 6px 6px;background:var(--line);color:var(--ink);text-align:center;font-weight:800;font-size:1rem;line-height:1;font-variant-numeric:tabular-nums;pointer-events:none}
+.stone small{display:block;margin-top:2px;font-size:.8rem;font-weight:600}
+.range input:focus-visible + .stone{outline:3px solid #fff;outline-offset:3px}
+
+/* Stock */
+.stock{padding-block:clamp(2.6rem,6vw,4.8rem)}
+.bar{display:flex;flex-wrap:wrap;align-items:end;gap:1rem 1.4rem;margin-top:1.6rem}
+.types{display:flex;flex-wrap:wrap;gap:.45rem;border:0;margin-right:auto;min-width:0}
+.types label{position:relative}
+.types input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.types span{display:block;padding:.6rem 1rem .45rem;border-radius:8px;background:var(--haze);font-weight:600}
+.types label:hover span{background:var(--sky)}
+.types input:checked + span{background:var(--ink);color:#fff}
+.types input:focus-visible + span{outline:3px solid var(--ink);outline-offset:3px}
+.field{display:grid;gap:.3rem;font-weight:600}
+.field input,.field select{width:100%;min-width:0;min-height:48px;padding:.5rem .8rem .4rem;border:2px solid #7D949C;border-radius:8px;background:#fff;font-weight:400}
+.count{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1.2rem;margin-top:1.3rem;min-height:3rem;color:var(--soft)}
+.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));row-gap:2.8rem;margin-top:.6rem}
+.item{position:relative}
+.item .pic{padding:1.6rem 14% 0;border-bottom:9px solid var(--road)}
+.item .pic svg{display:block;width:100%;height:auto;margin-bottom:-6px}
+.item .text{display:grid;grid-template-columns:1fr auto;gap:.15rem 1rem;padding:1rem 1.6rem 0 0}
+.item h3{font-size:1.3rem}
+.item h3 button{padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;text-align:left}
+.item h3 button::after{content:"";position:absolute;inset:0}
+.item:hover h3 button{text-decoration:underline;text-underline-offset:.2em}
+.item .price{font-weight:800;font-size:1.3rem;line-height:1.05;font-variant-numeric:tabular-nums}
+.item p{grid-column:1/-1;color:var(--soft)}
+.save{position:absolute;z-index:1;top:0;right:1.6rem;min-height:44px;padding:.5rem .8rem .4rem;border:0;border-radius:8px;background:none;font-weight:700}
+.save:hover{background:var(--haze)}
+.save[aria-pressed=true]{background:var(--line)}
+.empty{padding:2.5rem 0;max-width:34em}
+.empty h3{font-size:1.5rem;margin-bottom:.5rem}
+
+/* Visit */
+.visit{background:var(--ink);color:#fff;padding-block:clamp(2.6rem,6vw,4.8rem)}
+.visit :focus-visible{outline-color:var(--line)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:2.4rem clamp(2rem,6vw,6rem)}
+.visit h3{font-size:1.25rem;margin-bottom:.7rem}
+.visit h2 + p{margin-top:1rem;max-width:30em}
+.visit .btn{margin-top:1.5rem;background:var(--line);border-color:var(--line);color:var(--ink)}
+.visit .btn:hover{background:#FFCB38}
+.visit dl{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1.2rem}
+.ridelist{list-style:none;display:grid;gap:.9rem}
+.ridelist b{display:block}
+footer{background:var(--ink);color:#C8DAE0;padding-block:0 2rem}
+
+/* Dialogs */
+dialog{padding:0;border:0;color:var(--ink);background:#fff}
+dialog::backdrop{background:#0f3440a6}
+body:has(dialog[open]){overflow:hidden}
+.panel{width:min(620px,100%);max-width:none;height:100dvh;max-height:none;margin:0 0 0 auto;overflow:auto;overscroll-behavior:contain}
+.sheet{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);border-radius:14px;overflow:auto}
+.sheet.wide{width:min(1060px,calc(100% - 24px))}
+.pad{padding:clamp(1.2rem,4vw,2.2rem)}
+.close{position:sticky;top:0;z-index:5;height:0;display:flex;justify-content:flex-end}
+.close button{height:44px;margin:.8rem .8rem 0 0;padding:.2rem 1rem 0;border:0;border-radius:8px;background:var(--ink);color:#fff;font-weight:700}
+.stage{padding:3.6rem 14% 0;background:var(--sky);border-bottom:26px solid var(--road)}
+.stage svg{display:block;width:100%;height:auto;margin-bottom:-14px;position:relative}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem 1.5rem;font-size:1.7rem}
+.head h2{font-size:inherit}.head b{font-weight:800;line-height:1.05}
+.panel .sub{margin:.4rem 0 1.3rem;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:.7rem}
+.acts .btn{flex:1 1 200px}
+.panel h3{font-size:1.3rem;margin:2.2rem 0 .8rem}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.6rem}
+.spec dt{color:var(--soft);font-size:.97rem}.spec dd{font-weight:700;font-size:1.15rem}
+.notes{padding-left:1.15rem;display:grid;gap:.45rem}
+.notes li::marker{color:var(--soft)}
+.pay{display:grid;gap:1rem;padding:1.4rem;border-radius:10px;background:var(--haze)}
+.pay label{display:grid;gap:.4rem;font-weight:600}
+.pay label span{display:flex;justify-content:space-between}
+.pay input{width:100%;height:32px;accent-color:var(--ink)}
+.pay output.big{font-size:2rem;font-weight:800;line-height:1;letter-spacing:-.02em}
+.pay small,.fine{color:var(--soft);font-size:.95rem}
+form.pad{display:grid;gap:1.1rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:1.1rem}
+.err{color:var(--alert);font-weight:600;font-size:.97rem}
+.field [aria-invalid=true]{border-color:var(--alert)}
+.scroll{overflow-x:auto;margin-top:1.4rem}
+table{border-collapse:collapse;width:100%}
+th,td{padding:.7rem 1.4rem .6rem 0;text-align:left;vertical-align:bottom;min-width:150px;border-bottom:1px solid #C6D6DC}
+tbody th{min-width:110px;font-weight:400;color:var(--soft)}
+td{font-weight:600;font-variant-numeric:tabular-nums}
+thead th{font-size:1.1rem}thead svg{display:block;width:130px;margin-bottom:.5rem}
+.sheet .close{margin-bottom:0}
+.sheet h2{padding-right:5rem}
+
+@media (max-width:760px){
+  .scene{--lanes:4;--laneh:calc(var(--bike)*.62)}
+  .top nav a:not(.btn){display:none}
+  .bar .field{flex:1 1 140px}
+  th,td{min-width:112px;padding-right:.9rem}tbody th{min-width:78px}thead svg{width:100px}
+  .item .text{padding-right:0}.save{right:0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="top wrap">
+    <a class="brand" href="#top" id="top">Midmiles</a>
+    <nav aria-label="Main">
+      <a href="#stock">Bikes</a>
+      <a href="#visit">Visit us</a>
+      <button class="btn alt" id="openList">Shortlist (<span id="listCount">0</span>)</button>
+    </nav>
+  </div>
+  <div class="pitch wrap">
+    <h1>Choose a bike by the road behind it</h1>
+    <p>Every bike in the shop is parked at its odometer reading. Move the markers to set how far yours has already been.</p>
+  </div>
+  <section class="scene" aria-label="Bikes by distance travelled">
+    <div class="lanes" id="lanes"></div>
+    <div class="range">
+      <div class="track"></div><div class="fill" id="fill"></div>
+      <input type="range" id="kmMin" aria-label="Shortest distance travelled">
+      <div class="stone" id="stoneMin" aria-hidden="true"></div>
+      <input type="range" id="kmMax" aria-label="Longest distance travelled">
+      <div class="stone" id="stoneMax" aria-hidden="true"></div>
+    </div>
+  </section>
+</header>
+
+<main>
+  <section class="stock wrap" id="stock" aria-labelledby="stockTitle">
+    <h2 id="stockTitle">In the shop now</h2>
+    <form class="bar" id="filters">
+      <fieldset class="types" id="types"><legend class="vh">Type of bike</legend></fieldset>
+      <label class="field">Search<input type="search" name="q" placeholder="Make or model" autocomplete="off"></label>
+      <label class="field">Price up to<select name="max" id="maxPrice"></select></label>
+      <label class="field">Sort by<select name="sort">
+        <option value="km">Fewest kilometres</option><option value="cheap">Lowest price</option><option value="dear">Highest price</option><option value="year">Newest</option>
+      </select></label>
+    </form>
+    <div class="count"><span id="count" role="status"></span><button class="link" id="clear" hidden>Clear filters</button></div>
+    <ul class="grid" id="grid"></ul>
+    <div class="empty" id="empty" hidden><h3>No bike matches all of that</h3><p>Widen the distance markers or raise the price limit, or clear the filters to see everything in the shop.</p></div>
+  </section>
+
+  <section class="visit wrap" id="visit">
+    <div class="cols">
+      <div>
+        <h2>Ride it before you decide</h2>
+        <p>Test rides take about 30 minutes. Bring your motorcycle licence and we’ll have a helmet ready.</p>
+        <button class="btn" data-book="">Book a test ride</button>
+      </div>
+      <div><h3>Opening hours</h3><dl id="hours"></dl></div>
+      <div id="contact"></div>
+      <div id="myRides" hidden><h3>Your test rides</h3><ul class="ridelist" id="rideList"></ul></div>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><small>Midmiles motorbike shop. Prices include VAT; registration and insurance are extra.</small></footer>
+
+<dialog class="panel" id="detail" aria-labelledby="dTitle"></dialog>
+<dialog class="sheet" id="book" aria-labelledby="bTitle"></dialog>
+<dialog class="sheet wide" id="list" aria-labelledby="lTitle"></dialog>
+
+<script>
+/* ============ EDIT ME: shop details and stock (all sample data) ============ */
+const SHOP = {
+  currency: '฿',
+  address: 'Your street address, your city',
+  phone: '000 000 0000',
+  email: 'hello@example.com',
+  hours: [['Tuesday to Friday','10:00–19:00'],['Saturday, Sunday','09:00–18:00'],['Monday','Closed']],
+  closedDay: 1,                       // 0 = Sunday, 1 = Monday ...
+  slots: ['10:00','11:30','13:00','14:30','16:00','17:00'],
+  flatRate: 0.05,                     // yearly flat interest used by the payment estimate
+};
+// type: naked | sport | classic | cruiser | adventure | scooter
+const BIKES = [
+  {id:'yamaha-r7',make:'Yamaha',model:'R7',type:'sport',year:2026,km:0,price:339000,cc:689,ps:73,kg:188,seat:835,color:'#1D4FA3',notes:['New, with full manufacturer warranty','First service included']},
+  {id:'honda-forza-350',make:'Honda',model:'Forza 350',type:'scooter',year:2026,km:0,price:179000,cc:330,ps:29,kg:184,seat:780,color:'#C3CDD2',notes:['New, with full manufacturer warranty','First service included']},
+  {id:'honda-rebel-500',make:'Honda',model:'Rebel 500',type:'cruiser',year:2025,km:7000,price:189000,cc:471,ps:46,kg:191,seat:690,color:'#7A2230',notes:['One owner','First service done at 1,000 km','No marks or repairs']},
+  {id:'vespa-gts-300',make:'Vespa',model:'GTS 300',type:'scooter',year:2024,km:8600,price:165000,cc:278,ps:24,kg:158,seat:790,color:'#5FA58B',notes:['One owner','New drive belt fitted','Light scuff on the left side panel']},
+  {id:'royal-enfield-classic-350',make:'Royal Enfield',model:'Classic 350',type:'classic',year:2024,km:12400,price:109000,cc:349,ps:20,kg:195,seat:805,color:'#A33A22',notes:['One owner','Oil and filter changed','New rear tyre']},
+  {id:'yamaha-mt-07',make:'Yamaha',model:'MT-07',type:'naked',year:2023,km:16800,price:215000,cc:689,ps:73,kg:184,seat:805,color:'#2B9FD0',notes:['Two owners','New chain and sprockets','Aftermarket mirrors, originals included']},
+  {id:'kawasaki-ninja-400',make:'Kawasaki',model:'Ninja 400',type:'sport',year:2022,km:21500,price:139000,cc:399,ps:45,kg:168,seat:785,color:'#3FA535',notes:['Two owners','Brake fluid and pads replaced','Small scratch on the right fairing']},
+  {id:'honda-cb650r',make:'Honda',model:'CB650R',type:'naked',year:2021,km:25900,price:219000,cc:649,ps:95,kg:203,seat:810,color:'#C9241C',notes:['One owner','24,000 km service completed','Tyres have about half their tread left']},
+  {id:'triumph-bonneville-t120',make:'Triumph',model:'Bonneville T120',type:'classic',year:2020,km:30200,price:349000,cc:1197,ps:80,kg:236,seat:790,color:'#1F5A46',notes:['Two owners','Valve clearances checked','Seat re-covered in brown leather']},
+  {id:'royal-enfield-himalayan',make:'Royal Enfield',model:'Himalayan 411',type:'adventure',year:2020,km:35800,price:98000,cc:411,ps:24,kg:199,seat:800,color:'#DDE2E3',notes:['Two owners','New clutch cable and wheel bearings','Dent in the left engine guard']},
+  {id:'triumph-speed-twin',make:'Triumph',model:'Speed Twin 900',type:'classic',year:2019,km:41000,price:239000,cc:900,ps:65,kg:216,seat:780,color:'#38474F',notes:['Three owners','40,000 km service completed','New front tyre and battery']},
+  {id:'bmw-r-1250-gs',make:'BMW',model:'R 1250 GS',type:'adventure',year:2019,km:47600,price:529000,cc:1254,ps:136,kg:249,seat:850,color:'#E0A400',notes:['Two owners, all stamps in the service book','Final drive oil changed','Panniers included, one has a scrape']},
+];
+/* Called when a customer books. It only keeps the request in this browser.
+   Connect it to your backend, email or chat service before going live. */
+async function sendRequest(request){ return request; }
+/* ========================================================================== */
+
+const KM_END = Math.ceil(Math.max(...BIKES.map(b=>b.km))/5000)*5000 || 5000, STEP = 1000;
+const TYPES = {all:'All',naked:'Naked',sport:'Sport',classic:'Classic',cruiser:'Cruiser',adventure:'Adventure',scooter:'Scooter'};
+const $ = id => document.getElementById(id);
+const num = n => Math.round(n).toLocaleString('en-US');
+const money = n => SHOP.currency + num(n);
+const name = b => `${b.make} ${b.model}`;
+const dist = b => b.km ? `${num(b.km)} km` : 'New, 0 km';
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const find = id => BIKES.find(b => b.id === id);
+const store = {
+  get(k){ try { const v = JSON.parse(localStorage.getItem('midmiles.'+k)); return Array.isArray(v) ? v : []; } catch { return []; } },
+  set(k,v){ try { localStorage.setItem('midmiles.'+k, JSON.stringify(v)); } catch {} },
+};
+
+/* ---------- Bike drawings: one side profile per type, painted per bike ---------- */
+function bikeSVG(b){
+  const c = b.color, D='#20272C', M='#6D7981', L='#AEB9BF', E='#3A444B', G='#CFE3EA';
+  const wheel = (x,y,r,n,t=8) => `<g class="wheel"><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${D}" stroke-width="${t}"/><circle cx="${x}" cy="${y}" r="${r-t/2-1}" fill="none" stroke="${L}" stroke-width="2"/>${
+    Array.from({length:n},(_,i)=>{const a=i*2*Math.PI/n,q=r-t/2-1;return `<path d="M${x} ${y}L${(x+q*Math.cos(a)).toFixed(1)} ${(y+q*Math.sin(a)).toFixed(1)}" stroke="${L}" stroke-width="${n>8?1:3}"/>`}).join('')}<circle cx="${x}" cy="${y}" r="5" fill="${M}"/></g>`;
+  const s = (d,col,w) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const f = (d,col) => `<path d="${d}" fill="${col}"/>`;
+  const shade = d => `<path d="${d}" fill="#000" opacity=".16"/>`;
+  const fins = (x,y,w,n) => Array.from({length:n},(_,i)=>s(`M${x} ${y+i*5}h${w}`,M,2)).join('');
+  const art = {
+    naked: () => wheel(46,106,26,5,10)+wheel(194,106,26,5,9)
+      + s('M46 106L108 94',M,8) + s('M194 106L167 46',L,6) + s('M187 90L176 66',D,8)
+      + f('M96 72L152 66L160 92L146 112L104 114L92 98Z',E) + fins(112,78,34,4)
+      + s('M150 88C158 104 146 116 126 116L92 116',L,6) + f('M70 109L98 111L98 121L74 121Z',D)
+      + s('M162 56L128 74L100 96',M,7)
+      + f('M28 52L52 44L98 60L92 72L60 62Z',c) + f('M46 45C62 42 72 52 104 56L106 64L84 64Z',D)
+      + f('M100 58C108 40 132 32 158 44L170 58C158 60 150 74 128 72C116 70 104 68 100 58Z',c) + shade('M104 63C122 64 144 62 168 57C158 60 150 74 128 72C116 70 107 69 104 63Z')
+      + f('M168 42C180 40 184 48 181 58L170 60Z',D) + `<circle cx="177" cy="51" r="5.5" fill="#FFF6D0"/>`
+      + s('M166 44L160 32L150 33',D,4) + s('M170 82C180 72 200 72 214 84',D,4) + f('M26 50L34 47L36 53L29 54Z','#D8322A'),
+    sport: () => wheel(46,106,26,5,10)+wheel(192,106,26,5,9)
+      + s('M46 106L108 94',M,8) + s('M192 106L170 60',L,6)
+      + f('M94 78L140 74L140 108L104 112Z',E) + f('M66 107L100 110L98 120L70 118Z',L)
+      + f('M20 38L50 40L100 62L92 76L56 56Z',c) + f('M46 40C60 40 78 54 104 58L104 66L84 62Z',D)
+      + f('M100 60C108 40 132 34 152 46L158 62L128 74Z',c) + shade('M102 62L156 58L158 62L128 74Z')
+      + f('M144 40C160 36 188 50 200 68C190 72 180 72 174 80C166 100 146 116 108 116L100 106C122 100 126 84 128 72Z',c)
+      + shade('M128 78C140 82 158 78 174 80C166 100 146 116 108 116L100 106C118 102 125 92 128 78Z')
+      + s('M134 88L156 84M130 97L150 94',D,3)
+      + f('M140 40C148 24 168 30 178 50L156 46Z',G) + f('M178 56L196 66L182 66Z','#FFF6D0')
+      + s('M150 46L140 46',D,5) + s('M168 84C180 72 202 74 212 88',c,5),
+    classic: () => wheel(46,106,27,18,8)+wheel(196,106,27,18,7)
+      + s('M46 106L108 98',M,6) + s('M58 100L66 60',M,6) + s('M196 106L170 46',L,6) + s('M184 80L174 58',D,7)
+      + s('M166 54L150 104L104 108L88 64',D,5)
+      + f('M100 74L144 74L146 94L138 112L104 112L96 100Z',E) + fins(108,77,30,4) + `<circle cx="118" cy="103" r="8" fill="${L}"/>`
+      + s('M140 82C156 88 150 112 134 112L46 118',L,6) + s('M86 115L36 119',L,9)
+      + f('M78 68L100 68L98 90L84 90Z',c)
+      + s('M18 90C22 66 50 64 72 78',c,6) + s('M176 84C186 70 212 72 224 92',c,6)
+      + f('M46 54C60 50 90 52 106 54L108 65L52 65C46 64 44 58 46 54Z','#7B4A2C')
+      + f('M104 58C106 42 130 38 152 44C164 48 166 56 160 62C146 68 116 68 104 64Z',c) + f('M116 54C126 48 142 48 152 54C142 60 126 60 116 56Z','#ffffff4d')
+      + f('M172 42L186 40L186 62L174 60C168 54 168 48 172 42Z',D) + `<ellipse cx="186" cy="51" rx="4" ry="11" fill="#FFF6D0"/>`
+      + s('M170 46L160 32L148 34',L,4) + f('M30 62L40 60L42 68L32 70Z','#D8322A'),
+    cruiser: () => wheel(48,106,26,5,13)+wheel(204,106,26,5,10)
+      + s('M48 106L108 100',M,8) + s('M204 106L168 44',D,7) + s('M204 106L188 78',L,6)
+      + s('M164 52L146 106L104 110L84 70',D,6)
+      + f('M98 76L144 72L148 96L138 114L104 114L94 100Z',E) + fins(108,78,30,4) + `<circle cx="122" cy="104" r="9" fill="${M}"/>`
+      + s('M138 84C152 92 146 116 126 116L66 117',D,7) + s('M92 116L40 118',D,11)
+      + f('M16 92C18 66 54 58 82 74L86 82C62 74 38 78 30 96Z',D)
+      + f('M66 66C76 74 96 74 110 62L112 72C100 84 72 84 62 74Z','#4C362B')
+      + f('M106 66C110 46 136 36 160 46C166 52 162 58 154 62C138 70 120 72 106 70Z',c) + shade('M108 66C126 66 146 62 162 53C162 58 158 60 154 62C138 70 120 72 106 70Z')
+      + f('M170 42C182 38 188 46 186 58L174 58Z',D) + `<ellipse cx="185" cy="50" rx="4" ry="8" fill="#FFF6D0"/>`
+      + s('M168 44L158 28L142 34',D,4) + s('M184 86C194 72 216 74 228 90',D,5) + f('M14 82L22 78L23 88L15 91Z','#D8322A'),
+    adventure: () => wheel(44,104,28,16,9)+wheel(200,102,30,16,8)
+      + s('M44 104L108 92',M,8) + s('M200 102L170 40',L,6) + s('M190 80L176 52',D,8)
+      + f('M96 70L150 66L158 90L142 110L106 112L92 96Z',E) + f('M108 88L150 84L154 98L112 104Z',M) + s('M100 116L148 114L164 88',L,4)
+      + s('M140 98C120 112 100 100 88 98L62 88',L,6)
+      + f('M30 48L100 50L98 62L44 60Z',M) + f('M22 56L74 58L70 92L28 90Z',L) + s('M24 68L73 69',M,2)
+      + f('M56 40C72 38 90 48 108 48L110 60L62 54Z',D)
+      + f('M104 54C110 34 138 26 164 38L178 56L160 64L146 80L126 70Z',c) + shade('M106 56C126 58 150 52 178 56L160 64L146 80L126 70Z')
+      + f('M162 38L186 42L218 60L180 56Z',c) + f('M172 42L190 46L182 54L172 52Z','#FFF6D0')
+      + f('M160 36L164 8C174 10 182 26 184 42Z',G) + s('M162 38L156 22L142 24',D,4) + s('M136 24L148 24',D,7),
+    scooter: () => wheel(52,114,19,5,9)+wheel(194,114,19,5,9)
+      + s('M194 114L176 58L166 34',M,7) + s('M52 114L100 112',M,9)
+      + f('M20 84C20 58 40 54 62 56L110 58C118 72 116 88 124 98L166 98C174 98 172 86 168 70L160 44C166 38 176 40 180 48L198 90C190 88 178 92 172 106C168 112 160 114 150 114L88 114C84 92 58 84 34 96C26 98 20 94 20 84Z',c)
+      + shade('M88 114C88 100 78 92 66 89C92 88 104 104 124 104L170 104C168 112 160 114 150 114Z')
+      + s('M174 94C182 86 206 86 212 100',c,7) + s('M40 82L100 78',"#0002",3)
+      + f('M36 54C52 42 94 44 114 50C118 54 116 60 110 61L44 60C38 60 34 58 36 54Z',D)
+      + f('M156 40L162 28C172 24 182 30 184 38L178 48Z',c) + `<circle cx="180" cy="38" r="5" fill="#FFF6D0"/>`
+      + s('M164 32L152 26',D,5) + f('M164 28L172 6C180 10 182 22 180 32Z',G) + f('M19 74L28 70L29 80L20 84Z','#D8322A') + s('M64 118L34 120',D,8),
+  }[b.type];
+  return `<svg viewBox="8 0 226 137" aria-hidden="true">${(art||(()=>''))()}</svg>`;
+}
+
+/* ---------- State ---------- */
+const state = {min:0,max:KM_END,type:'all',q:'',price:Infinity,sort:'km'};
+let saved = store.get('saved').filter(find), rides = store.get('rides').filter(r => r && find(r.bike));
+
+/* ---------- Road ---------- */
+const lanesEl = $('lanes');
+const ordered = [...BIKES].sort((a,b)=>a.km-b.km);
+lanesEl.innerHTML = '<div class="dash"></div><div class="dash"></div><div class="dash"></div>' + ordered.map((b,i)=>{
+  const p = b.km/KM_END;
+  return `<button class="rider ${p<.2?'edge-l':p>.8?'edge-r':''}" data-open="${b.id}" data-i="${i}" data-p="${p}" style="--d:${((1-p)*.5).toFixed(2)}s" aria-label="${esc(name(b))}, ${dist(b)}, ${money(b.price)}"><span class="ride">${bikeSVG(b)}</span><span class="tip"><b>${esc(name(b))}</b>${dist(b)}, ${money(b.price)}</span></button>`;
+}).join('');
+const narrow = matchMedia('(max-width:760px)');
+function park(){
+  const n = narrow.matches ? 4 : 2;
+  lanesEl.querySelectorAll('.rider').forEach(el=>{
+    const lane = el.dataset.i % n;
+    el.style.left = `calc((100% - var(--bike)) * ${el.dataset.p})`;
+    el.style.top = `calc(var(--laneh) * ${lane} + 6px)`;
+    el.style.zIndex = lane+1;
+  });
+  lanesEl.querySelectorAll('.dash').forEach((d,i)=>{ d.hidden = i >= n-1; d.style.top = `calc(var(--laneh) * ${i} + var(--bike)*.62 + 14px)`; });
+}
+narrow.addEventListener('change',park); park();
+
+const kmMin=$('kmMin'), kmMax=$('kmMax');
+for (const el of [kmMin,kmMax]) Object.assign(el,{min:0,max:KM_END,step:STEP});
+kmMin.value=0; kmMax.value=KM_END;
+kmMin.addEventListener('input',()=>{ if(+kmMin.value > kmMax.value-STEP) kmMin.value = kmMax.value-STEP; render(); });
+kmMax.addEventListener('input',()=>{ if(+kmMax.value < +kmMin.value+STEP) kmMax.value = +kmMin.value+STEP; render(); });
+function drawRange(){
+  const at = v => `calc(35px + (100% - 70px) * ${v/KM_END})`;
+  for (const [el,stone,v] of [[kmMin,$('stoneMin'),state.min],[kmMax,$('stoneMax'),state.max]]){
+    stone.style.left = at(v); stone.innerHTML = `${num(v)}<small>km</small>`;
+    el.setAttribute('aria-valuetext', `${num(v)} kilometres`);
+  }
+  $('fill').style.left = at(state.min);
+  $('fill').style.width = `calc((100% - 70px) * ${(state.max-state.min)/KM_END})`;
+}
+
+/* ---------- Stock list ---------- */
+$('types').insertAdjacentHTML('beforeend', Object.entries(TYPES).filter(([k])=>k==='all'||BIKES.some(b=>b.type===k)).map(([k,v])=>`<label><input type="radio" name="type" value="${k}" ${k==='all'?'checked':''}><span>${v}</span></label>`).join(''));
+$('maxPrice').innerHTML = '<option value="">Any price</option>' + [100000,150000,200000,250000,350000].map(p=>`<option value="${p}">${money(p)}</option>`).join('');
+const filters = $('filters');
+filters.addEventListener('input',render);
+filters.addEventListener('submit',e=>e.preventDefault());
+$('clear').addEventListener('click',()=>{ filters.reset(); kmMin.value=0; kmMax.value=KM_END; render(); $('stock').querySelector('input').focus(); });
+
+const saveBtn = b => { const on = saved.includes(b.id); return `<button class="save" data-save="${b.id}" aria-pressed="${on}" aria-label="Shortlist ${esc(name(b))}">${on?'Saved':'Save'}</button>`; };
+function render(){
+  const d = new FormData(filters);
+  Object.assign(state,{min:+kmMin.value,max:+kmMax.value,type:d.get('type'),q:d.get('q').trim().toLowerCase(),price:+d.get('max')||Infinity,sort:d.get('sort')});
+  const hit = BIKES.filter(b => b.km>=state.min && b.km<=state.max && (state.type==='all'||b.type===state.type) && b.price<=state.price && name(b).toLowerCase().includes(state.q));
+  hit.sort({km:(a,b)=>a.km-b.km,cheap:(a,b)=>a.price-b.price,dear:(a,b)=>b.price-a.price,year:(a,b)=>b.year-a.year||a.km-b.km}[state.sort]);
+  drawRange();
+  const ids = new Set(hit.map(b=>b.id));
+  lanesEl.querySelectorAll('.rider').forEach(el=>el.classList.toggle('off',!ids.has(el.dataset.open)));
+  $('grid').innerHTML = hit.map(b=>`<li class="item"><div class="pic">${bikeSVG(b)}</div>${saveBtn(b)}<div class="text"><h3><button data-open="${b.id}">${esc(name(b))}</button></h3><span class="price">${money(b.price)}</span><p>${b.year}, ${b.km?num(b.km)+' km':'new'}, ${num(b.cc)} cc</p></div></li>`).join('');
+  $('empty').hidden = hit.length>0;
+  $('count').textContent = hit.length===BIKES.length ? `All ${BIKES.length} bikes` : `${hit.length} of ${BIKES.length} bikes`;
+  $('clear').hidden = !(state.min>0||state.max<KM_END||state.type!=='all'||state.q||state.price<Infinity);
+}
+
+/* ---------- Shortlist ---------- */
+function toggleSave(id){
+  saved = saved.includes(id) ? saved.filter(x=>x!==id) : [...saved,id];
+  store.set('saved',saved); syncSaved();
+}
+function syncSaved(){
+  $('listCount').textContent = saved.length;
+  document.querySelectorAll('[data-save]').forEach(el=>{
+    const on = saved.includes(el.dataset.save);
+    el.setAttribute('aria-pressed',on);
+    el.textContent = el.classList.contains('save') ? (on?'Saved':'Save') : (on?'Remove from shortlist':'Add to shortlist');
+  });
+}
+const closeBar = '<div class="close"><button type="button" data-close>Close</button></div>';
+function drawList(){
+  const bs = saved.map(find);
+  const row = (t,fn) => `<tr><th scope="row">${t}</th>${bs.map(b=>`<td>${fn(b)}</td>`).join('')}</tr>`;
+  $('list').innerHTML = closeBar + `<div class="pad"><h2 id="lTitle">Your shortlist</h2>${bs.length ? `<div class="scroll" tabindex="0" role="region" aria-label="Comparison"><table><thead><tr><td></td>${bs.map(b=>`<th scope="col">${bikeSVG(b)}${esc(name(b))}</th>`).join('')}</tr></thead><tbody>${
+    row('Price',b=>money(b.price))+row('Distance',dist)+row('Year',b=>b.year)+row('Engine',b=>num(b.cc)+' cc')+row('Power',b=>b.ps+' PS')+row('Weight',b=>b.kg+' kg')+row('Seat height',b=>b.seat+' mm')
+    +row('<span class="vh">Actions</span>',b=>`<button class="link" data-book="${b.id}">Book a test ride</button><br><button class="link" data-drop="${b.id}" aria-label="Remove ${esc(name(b))}">Remove</button>`)
+  }</tbody></table></div>` : '<p style="margin-top:1rem">Nothing saved yet. Press Save on any bike to compare price, weight and seat height side by side.</p>'}</div>`;
+}
+$('openList').addEventListener('click',()=>{ drawList(); $('list').showModal(); });
+
+/* ---------- Bike page (has its own #address, so it can be shared) ---------- */
+function drawDetail(b){
+  $('detail').innerHTML = closeBar + `<div class="stage">${bikeSVG(b)}</div><div class="pad">
+    <div class="head"><h2 id="dTitle">${esc(name(b))}</h2><b>${money(b.price)}</b></div>
+    <p class="sub">${b.year}, ${TYPES[b.type].toLowerCase()}, ${b.km?num(b.km)+' km on the clock':'new'}</p>
+    <div class="acts"><button class="btn" data-book="${b.id}">Book a test ride</button><button class="btn alt" data-save="${b.id}"></button></div>
+    <h3>${b.km?'What we know about it':'What’s included'}</h3><ul class="notes">${b.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>
+    <h3>Specifications</h3><dl class="spec">${[['Engine',num(b.cc)+' cc'],['Power',b.ps+' PS'],['Weight',b.kg+' kg'],['Seat height',b.seat+' mm']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <h3>Estimate monthly payments</h3><div class="pay">
+      <label><span>Down payment <output id="downOut"></output></span><input type="range" id="down" min="10" max="60" step="5" value="25"></label>
+      <label><span>Pay over <output id="termOut"></output></span><input type="range" id="term" min="12" max="60" step="12" value="36"></label>
+      <div><output class="big" id="monthly"></output> a month</div>
+      <small>Estimate at ${+(SHOP.flatRate*100).toFixed(2)}% flat interest a year. The lender’s offer may differ.</small></div></div>`;
+  const calc = () => {
+    const pct = +$('down').value, months = +$('term').value, loan = b.price*(1-pct/100);
+    $('downOut').textContent = `${money(b.price*pct/100)} (${pct}%)`;
+    $('termOut').textContent = `${months} months`;
+    $('monthly').textContent = money(loan*(1+SHOP.flatRate*months/12)/months);
+  };
+  $('down').addEventListener('input',calc); $('term').addEventListener('input',calc); calc(); syncSaved();
+}
+function route(){
+  const b = find(location.hash.slice(1)), dlg = $('detail');
+  if (b){ drawDetail(b); if(!dlg.open) dlg.showModal(); dlg.scrollTop=0; document.title = `${name(b)} at Midmiles`; }
+  else { if(dlg.open) dlg.close(); document.title = 'Midmiles motorbike shop'; }
+}
+function openBike(id){ history.pushState({bike:1},'','#'+id); route(); }
+$('detail').addEventListener('close',()=>{
+  if (!find(location.hash.slice(1))) return;
+  if (history.state?.bike) history.back(); else { history.replaceState(null,'',location.pathname+location.search); route(); }
+});
+addEventListener('popstate',route);
+
+/* ---------- Test rides ---------- */
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const nice = s => new Date(s+'T00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+function drawBook(id){
+  const d = new Date(); d.setDate(d.getDate()+1); const min = iso(d);
+  if (d.getDay()===SHOP.closedDay) d.setDate(d.getDate()+1);
+  const last = new Date(); last.setDate(last.getDate()+60);
+  $('book').innerHTML = closeBar + `<form class="pad" novalidate>
+    <h2 id="bTitle">Book a test ride</h2>
+    <label class="field">Bike<select name="bike">${ordered.map(b=>`<option value="${b.id}" ${b.id===id?'selected':''}>${esc(name(b))}, ${b.year}</option>`).join('')}</select></label>
+    <div class="two"><label class="field">Day<input type="date" name="date" min="${min}" max="${iso(last)}" value="${iso(d)}" required></label>
+    <label class="field">Time<select name="time">${SHOP.slots.map(s=>`<option>${s}</option>`).join('')}</select></label></div>
+    <label class="field">Your name<input name="who" autocomplete="name" maxlength="80" required></label>
+    <label class="field">Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="24" required></label>
+    <button class="btn">Book test ride</button></form>`;
+  $('book').querySelector('form').addEventListener('submit',submitBook);
+}
+function check(form){
+  const {date,who,phone} = form.elements, day = date.value && new Date(date.value+'T00:00').getDay();
+  const errs = [
+    [date, !date.value ? 'Choose a day.' : date.value<date.min||date.value>date.max ? 'Choose a day from tomorrow up to 60 days ahead.' : day===SHOP.closedDay ? 'We’re closed that day. Choose another one.' : ''],
+    [who, who.value.trim() ? '' : 'Enter your name.'],
+    [phone, /^[+\d][\d\s()-]*$/.test(phone.value.trim()) && phone.value.replace(/\D/g,'').length>=8 ? '' : 'Enter a phone number with at least 8 digits.'],
+  ];
+  form.querySelectorAll('.err').forEach(e=>e.remove());
+  for (const [el,msg] of errs){
+    el.setAttribute('aria-invalid',!!msg);
+    if (msg){ el.setAttribute('aria-describedby','err-'+el.name); el.insertAdjacentHTML('afterend',`<span class="err" id="err-${el.name}">${msg}</span>`); }
+    else el.removeAttribute('aria-describedby');
+  }
+  const bad = errs.find(e=>e[1]); bad?.[0].focus(); return !bad;
+}
+async function submitBook(e){
+  e.preventDefault(); const form = e.target; if(!check(form)) return;
+  const btn = form.querySelector('.btn'); btn.disabled = true;
+  const r = {id:Date.now(),...Object.fromEntries(new FormData(form))};
+  try { await sendRequest(r); }
+  catch { btn.disabled=false; form.querySelector('.fail')?.remove(); btn.insertAdjacentHTML('beforebegin',`<p class="err fail" role="alert">The booking didn’t go through. Try again, or call ${esc(SHOP.phone)}.</p>`); return; }
+  rides.push(r); store.set('rides',rides); drawRides();
+  $('book').innerHTML = closeBar + `<div class="pad"><h2 id="bTitle" tabindex="-1">Test ride booked</h2><p style="margin:1rem 0">${esc(name(find(r.bike)))} on ${nice(r.date)} at ${esc(r.time)}. Bring your motorcycle licence.</p><p class="fine">Preview site: this booking is saved in your browser only and hasn’t been sent to the shop.</p></div>`;
+  $('bTitle').focus();
+}
+function drawRides(){
+  $('myRides').hidden = !rides.length;
+  $('rideList').innerHTML = rides.map(r=>`<li><b>${esc(name(find(r.bike)))}</b>${esc(nice(r.date))} at ${esc(r.time)}<br><button class="link" data-cancel="${esc(r.id)}">Cancel test ride</button></li>`).join('');
+}
+
+/* ---------- Clicks ---------- */
+document.addEventListener('click',e=>{
+  if (e.target.matches('dialog')) return e.target.close();
+  const t = e.target.closest('button'); if(!t) return; const d = t.dataset;
+  if ('open' in d) openBike(d.open);
+  else if ('save' in d) toggleSave(d.save);
+  else if ('drop' in d){ toggleSave(d.drop); drawList(); $('list').querySelector('[data-close]').focus(); }
+  else if ('book' in d){ drawBook(d.book); $('book').showModal(); }
+  else if ('close' in d) t.closest('dialog').close();
+  else if ('cancel' in d){ rides = rides.filter(r=>String(r.id)!==d.cancel); store.set('rides',rides); drawRides(); }
+});
+
+$('hours').innerHTML = SHOP.hours.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+$('contact').innerHTML = `<h3>Find us</h3><p>${esc(SHOP.address)}</p><p><a href="tel:${SHOP.phone.replace(/[^+\d]/g,'')}">${esc(SHOP.phone)}</a></p><p><a href="mailto:${esc(SHOP.email)}">${esc(SHOP.email)}</a></p>`;
+render(); drawRides(); syncSaved(); route();
+</script>
+</body>
+</html>
